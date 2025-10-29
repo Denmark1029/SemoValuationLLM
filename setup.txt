@@ -1,0 +1,7 @@
+Rename the .env.renametoenv to .env only
+Install the Requirements in python (python -m pip install -r requirements.txt)
+(open your database interface - for me im using dbeaver)
+Copy the semoscript.txt to create table
+Copy the data.txt scrript to input the data in the table
+Run the app.py
+run the index.html on local browser

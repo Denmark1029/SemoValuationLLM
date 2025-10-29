@@ -1,0 +1,484 @@
+-- DROP SEQUENCE public.organization_products_id_seq;
+
+CREATE SEQUENCE public.organization_products_id_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;
+-- DROP SEQUENCE public.organization_scores_id_seq;
+
+CREATE SEQUENCE public.organization_scores_id_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;
+-- DROP SEQUENCE public.organizations_id_seq;
+
+CREATE SEQUENCE public.organizations_id_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;
+-- DROP SEQUENCE public.product_details_id_seq;
+
+CREATE SEQUENCE public.product_details_id_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;
+-- DROP SEQUENCE public.product_documents_id_seq;
+
+CREATE SEQUENCE public.product_documents_id_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;
+-- DROP SEQUENCE public.product_files_id_seq;
+
+CREATE SEQUENCE public.product_files_id_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;
+-- DROP SEQUENCE public.product_images_id_seq;
+
+CREATE SEQUENCE public.product_images_id_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;
+-- DROP SEQUENCE public.product_meta_id_seq;
+
+CREATE SEQUENCE public.product_meta_id_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;
+-- DROP SEQUENCE public.product_scores_id_seq;
+
+CREATE SEQUENCE public.product_scores_id_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;
+-- DROP SEQUENCE public.product_stats_id_seq;
+
+CREATE SEQUENCE public.product_stats_id_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;
+-- DROP SEQUENCE public.products_id_seq;
+
+CREATE SEQUENCE public.products_id_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;
+-- DROP SEQUENCE public.scores_id_seq;
+
+CREATE SEQUENCE public.scores_id_seq
+	INCREMENT BY 1
+	MINVALUE 1
+	MAXVALUE 2147483647
+	START 1
+	CACHE 1
+	NO CYCLE;-- public.organization_products definition
+
+-- Drop table
+
+-- DROP TABLE public.organization_products;
+
+CREATE TABLE public.organization_products (
+	id serial4 NOT NULL,
+	organization_uuid uuid NULL,
+	product_uuid uuid NOT NULL,
+	created_by uuid NULL,
+	updated_by uuid NULL,
+	created_at timestamptz DEFAULT now() NULL,
+	updated_at timestamptz DEFAULT now() NULL,
+	deleted_at timestamptz NULL,
+	CONSTRAINT organization_products_pkey PRIMARY KEY (id)
+);
+CREATE INDEX idx_organization_products_organization_uuid ON public.organization_products USING btree (organization_uuid);
+CREATE INDEX idx_organization_products_product_uuid ON public.organization_products USING btree (product_uuid);
+
+
+-- public.organization_scores definition
+
+-- Drop table
+
+-- DROP TABLE public.organization_scores;
+
+CREATE TABLE public.organization_scores (
+	id serial4 NOT NULL,
+	organization_uuid uuid NOT NULL,
+	scoring_uuid uuid NULL,
+	score_value numeric(5, 2) NOT NULL,
+	created_at timestamptz DEFAULT now() NULL,
+	updated_at timestamptz DEFAULT now() NULL,
+	deleted_at timestamptz NULL,
+	created_by uuid NULL,
+	updated_by uuid NULL,
+	CONSTRAINT organization_scores_pkey PRIMARY KEY (id)
+);
+CREATE INDEX idx_organization_scores_organization_uuid ON public.organization_scores USING btree (organization_uuid);
+CREATE INDEX idx_organization_scores_scoring_uuid ON public.organization_scores USING btree (scoring_uuid);
+
+
+-- public.organizations definition
+
+-- Drop table
+
+-- DROP TABLE public.organizations;
+
+CREATE TABLE public.organizations (
+	id serial4 NOT NULL,
+	organization_uuid uuid NULL,
+	organization varchar(255) NOT NULL,
+	organization_name varchar(255) NULL,
+	organization_image_url varchar(255) NULL,
+	organization_tags text NULL,
+	created_at timestamptz DEFAULT now() NULL,
+	updated_at timestamptz DEFAULT now() NULL,
+	deleted_at timestamptz NULL,
+	CONSTRAINT organization_pkey PRIMARY KEY (id),
+	CONSTRAINT organization_uuid_key UNIQUE (organization_uuid)
+);
+
+
+-- public.products definition
+
+-- Drop table
+
+-- DROP TABLE public.products;
+
+CREATE TABLE public.products (
+	id serial4 NOT NULL,
+	product_uuid uuid NULL,
+	barcode varchar(64) NOT NULL,
+	barcode_type varchar(32) NOT NULL,
+	product_name varchar(255) NOT NULL,
+	product_organization_uuid uuid NULL,
+	product_categories varchar(255) NULL,
+	social_score numeric(6, 4) DEFAULT 0.0000 NULL,
+	health_score numeric(6, 4) DEFAULT 0.0000 NULL,
+	ecology_score numeric(6, 4) DEFAULT 0.0000 NULL,
+	transparency_score numeric(6, 4) DEFAULT 0.0000 NULL,
+	public_score numeric(6, 4) DEFAULT 0.0000 NULL,
+	CONSTRAINT products_barcode_key UNIQUE (barcode),
+	CONSTRAINT products_pkey PRIMARY KEY (id),
+	CONSTRAINT products_product_uuid_key UNIQUE (product_uuid)
+);
+
+
+-- public.scores definition
+
+-- Drop table
+
+-- DROP TABLE public.scores;
+
+CREATE TABLE public.scores (
+	id serial4 NOT NULL,
+	scoring_uuid uuid NOT NULL,
+	core_category varchar(100) NOT NULL,
+	subdimension varchar(255) NULL,
+	scoring_dimension varchar(255) NULL,
+	additional_layer varchar(255) NULL,
+	data_point varchar(255) NULL,
+	unit_of_measurement varchar(64) NULL,
+	range_min text NULL,
+	range_max text NULL,
+	benchmark_ideal numeric(10, 2) NULL,
+	benchmark_bottom numeric(10, 2) NULL,
+	weight_factor numeric(10, 2) DEFAULT 1.0 NULL,
+	data_orientation varchar(255) NULL,
+	additional_metrics jsonb NULL,
+	data_point_tooltip text NULL,
+	data_point_tooltip_extended text NULL,
+	scoring_dimension_tooltip text NULL,
+	subdimension_tooltip text NULL,
+	created_at timestamptz DEFAULT now() NULL,
+	updated_at timestamptz DEFAULT now() NULL,
+	tags text NULL,
+	deleted_at timestamptz NULL,
+	CONSTRAINT scores_pkey PRIMARY KEY (id),
+	CONSTRAINT scores_scoring_uuid_key UNIQUE (scoring_uuid)
+);
+
+
+-- public.product_details definition
+
+-- Drop table
+
+-- DROP TABLE public.product_details;
+
+CREATE TABLE public.product_details (
+	id serial4 NOT NULL,
+	product_uuid uuid NOT NULL,
+	ingredients text NULL,
+	description text NULL,
+	packaging text NULL,
+	origin_country varchar(100) NULL,
+	additional_info jsonb NULL,
+	CONSTRAINT product_details_pkey PRIMARY KEY (id),
+	CONSTRAINT product_details_product_uuid_fkey FOREIGN KEY (product_uuid) REFERENCES public.products(product_uuid) ON DELETE CASCADE
+);
+
+
+-- public.product_documents definition
+
+-- Drop table
+
+-- DROP TABLE public.product_documents;
+
+CREATE TABLE public.product_documents (
+	id serial4 NOT NULL,
+	document_uuid uuid NULL,
+	product_uuid uuid NOT NULL,
+	document_name varchar(255) NOT NULL,
+	document_type varchar(100) NULL,
+	document_url text NOT NULL,
+	issued_by varchar(255) NULL,
+	issued_date date NULL,
+	expiry_date date NULL,
+	metadata jsonb NULL,
+	uploaded_by uuid NULL,
+	uploaded_at timestamptz DEFAULT now() NULL,
+	CONSTRAINT product_documents_document_uuid_key UNIQUE (document_uuid),
+	CONSTRAINT product_documents_pkey PRIMARY KEY (id),
+	CONSTRAINT product_documents_product_uuid_fkey FOREIGN KEY (product_uuid) REFERENCES public.products(product_uuid) ON DELETE CASCADE
+);
+
+
+-- public.product_files definition
+
+-- Drop table
+
+-- DROP TABLE public.product_files;
+
+CREATE TABLE public.product_files (
+	id serial4 NOT NULL,
+	file_uuid uuid NULL,
+	product_uuid uuid NOT NULL,
+	file_name varchar(255) NOT NULL,
+	file_type varchar(100) NULL,
+	file_url text NOT NULL,
+	file_size int4 NULL,
+	uploaded_by uuid NULL,
+	uploaded_at timestamptz DEFAULT now() NULL,
+	description text NULL,
+	CONSTRAINT product_files_file_uuid_key UNIQUE (file_uuid),
+	CONSTRAINT product_files_pkey PRIMARY KEY (id),
+	CONSTRAINT product_files_product_uuid_fkey FOREIGN KEY (product_uuid) REFERENCES public.products(product_uuid) ON DELETE CASCADE
+);
+
+
+-- public.product_images definition
+
+-- Drop table
+
+-- DROP TABLE public.product_images;
+
+CREATE TABLE public.product_images (
+	id serial4 NOT NULL,
+	image_uuid uuid NULL,
+	product_uuid uuid NOT NULL,
+	image_url text NOT NULL,
+	is_primary bool DEFAULT false NULL,
+	alt_text varchar(255) NULL,
+	uploaded_by uuid NULL,
+	uploaded_at timestamptz DEFAULT now() NULL,
+	image_title varchar(255) NULL,
+	image_tooltip text NULL, -- description
+	CONSTRAINT product_images_image_uuid_key UNIQUE (image_uuid),
+	CONSTRAINT product_images_pkey PRIMARY KEY (id),
+	CONSTRAINT product_images_product_uuid_fkey FOREIGN KEY (product_uuid) REFERENCES public.products(product_uuid) ON DELETE CASCADE
+);
+
+-- Column comments
+
+COMMENT ON COLUMN public.product_images.image_tooltip IS 'description';
+
+
+-- public.product_meta definition
+
+-- Drop table
+
+-- DROP TABLE public.product_meta;
+
+CREATE TABLE public.product_meta (
+	id serial4 NOT NULL,
+	product_uuid uuid NOT NULL,
+	user_uuid uuid NOT NULL,
+	"source" varchar(255) NULL, -- which API this came from; can be "self" for manual community inputs
+	data_origin varchar(255) NULL, -- "API" or "self"
+	created_at timestamptz DEFAULT now() NULL,
+	updated_at timestamptz DEFAULT now() NULL,
+	created_by varchar(255) NULL, -- user_uuid
+	updated_by varchar(255) NULL,
+	CONSTRAINT product_meta_pkey PRIMARY KEY (id),
+	CONSTRAINT product_meta_product_uuid_fkey FOREIGN KEY (product_uuid) REFERENCES public.products(product_uuid) ON DELETE CASCADE
+);
+
+-- Column comments
+
+COMMENT ON COLUMN public.product_meta."source" IS 'which API this came from; can be "self" for manual community inputs';
+COMMENT ON COLUMN public.product_meta.data_origin IS '"API" or "self"';
+COMMENT ON COLUMN public.product_meta.created_by IS 'user_uuid';
+
+
+-- public.product_scores definition
+
+-- Drop table
+
+-- DROP TABLE public.product_scores;
+
+CREATE TABLE public.product_scores (
+	id serial4 NOT NULL,
+	product_uuid uuid NOT NULL,
+	score_value numeric(5, 2) NOT NULL,
+	created_at timestamptz DEFAULT now() NULL,
+	updated_at timestamptz DEFAULT now() NULL,
+	scoring_uuid uuid NULL,
+	deleted_at timestamptz NULL,
+	created_by uuid NULL,
+	updated_by uuid NULL,
+	CONSTRAINT product_scores_pkey PRIMARY KEY (id),
+	CONSTRAINT product_scores_product_uuid_fkey FOREIGN KEY (product_uuid) REFERENCES public.products(product_uuid) ON DELETE CASCADE
+);
+CREATE INDEX idx_product_scores_product_uuid ON public.product_scores USING btree (product_uuid);
+CREATE INDEX idx_product_scores_scoring_uuid ON public.product_scores USING btree (scoring_uuid);
+
+
+-- public.product_stats definition
+
+-- Drop table
+
+-- DROP TABLE public.product_stats;
+
+CREATE TABLE public.product_stats (
+	id serial4 NOT NULL,
+	product_uuid uuid NULL,
+	category varchar(255) NULL,
+	total_products_in_category int4 DEFAULT 0 NULL,
+	total_products_overall int4 DEFAULT 0 NULL,
+	average_score numeric(5, 2) NULL,
+	last_updated timestamptz DEFAULT now() NULL,
+	CONSTRAINT product_stats_pkey PRIMARY KEY (id),
+	CONSTRAINT product_stats_product_uuid_fkey FOREIGN KEY (product_uuid) REFERENCES public.products(product_uuid) ON DELETE CASCADE
+);
+
+
+
+-- DROP FUNCTION public.uuid_generate_v1();
+
+CREATE OR REPLACE FUNCTION public.uuid_generate_v1()
+ RETURNS uuid
+ LANGUAGE c
+ PARALLEL SAFE STRICT
+AS '$libdir/uuid-ossp', $function$uuid_generate_v1$function$
+;
+
+-- DROP FUNCTION public.uuid_generate_v1mc();
+
+CREATE OR REPLACE FUNCTION public.uuid_generate_v1mc()
+ RETURNS uuid
+ LANGUAGE c
+ PARALLEL SAFE STRICT
+AS '$libdir/uuid-ossp', $function$uuid_generate_v1mc$function$
+;
+
+-- DROP FUNCTION public.uuid_generate_v3(uuid, text);
+
+CREATE OR REPLACE FUNCTION public.uuid_generate_v3(namespace uuid, name text)
+ RETURNS uuid
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT
+AS '$libdir/uuid-ossp', $function$uuid_generate_v3$function$
+;
+
+-- DROP FUNCTION public.uuid_generate_v4();
+
+CREATE OR REPLACE FUNCTION public.uuid_generate_v4()
+ RETURNS uuid
+ LANGUAGE c
+ PARALLEL SAFE STRICT
+AS '$libdir/uuid-ossp', $function$uuid_generate_v4$function$
+;
+
+-- DROP FUNCTION public.uuid_generate_v5(uuid, text);
+
+CREATE OR REPLACE FUNCTION public.uuid_generate_v5(namespace uuid, name text)
+ RETURNS uuid
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT
+AS '$libdir/uuid-ossp', $function$uuid_generate_v5$function$
+;
+
+-- DROP FUNCTION public.uuid_nil();
+
+CREATE OR REPLACE FUNCTION public.uuid_nil()
+ RETURNS uuid
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT
+AS '$libdir/uuid-ossp', $function$uuid_nil$function$
+;
+
+-- DROP FUNCTION public.uuid_ns_dns();
+
+CREATE OR REPLACE FUNCTION public.uuid_ns_dns()
+ RETURNS uuid
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT
+AS '$libdir/uuid-ossp', $function$uuid_ns_dns$function$
+;
+
+-- DROP FUNCTION public.uuid_ns_oid();
+
+CREATE OR REPLACE FUNCTION public.uuid_ns_oid()
+ RETURNS uuid
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT
+AS '$libdir/uuid-ossp', $function$uuid_ns_oid$function$
+;
+
+-- DROP FUNCTION public.uuid_ns_url();
+
+CREATE OR REPLACE FUNCTION public.uuid_ns_url()
+ RETURNS uuid
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT
+AS '$libdir/uuid-ossp', $function$uuid_ns_url$function$
+;
+
+-- DROP FUNCTION public.uuid_ns_x500();
+
+CREATE OR REPLACE FUNCTION public.uuid_ns_x500()
+ RETURNS uuid
+ LANGUAGE c
+ IMMUTABLE PARALLEL SAFE STRICT
+AS '$libdir/uuid-ossp', $function$uuid_ns_x500$function$
+;

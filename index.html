@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Product Social Impact Analyzer</title>
+	<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+	<style>
+		body {
+			background-color: #f8f9fa;
+		}
+		.analyzer-container {
+			max-width: 700px;
+			margin: 50px auto;
+			padding: 2rem;
+			background-color: #ffffff;
+			border-radius: 15px;
+			box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+		}
+		.progress-container {
+			display: none;
+			margin-top: 2rem;
+		}
+		#results-area {
+			display: none;
+			margin-top: 2rem;
+			background-color: #fdfdfd;
+			border: 1px solid #e9ecef;
+			border-radius: 8px;
+			padding: 1.5rem;
+		}
+	</style>
+</head>
+<body>
+
+	<div class="container">
+		<div class="analyzer-container">
+			<h2 class="text-center mb-4">Semo Score Analyzer</h2>
+			<p class="text-center text-muted mb-4">Enter a product barcode to analyze its impact based on valuation metrics criteria.</p>
+			
+			<div class="input-group mb-3">
+				<input type="text" class="form-control form-control-lg" id="barcode-input" placeholder="Enter barcode number..." aria-label="Barcode Number">
+				<button class="btn btn-primary btn-lg" type="button" id="analyze-button">Analyze</button>
+			</div>
+
+			<div class="progress-container" id="progress-container">
+				<div id="status-text" class="text-center mb-2"></div>
+				<div class="progress" style="height: 25px;">
+					<div id="progress-bar" class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+				</div>
+			</div>
+
+			<div id="results-area">
+				<h3 class="mb-3">Analysis Results</h3>
+				<div id="results-content">
+					</div>
+			</div>
+
+		</div>
+	</div>
+
+	<script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+
+	<script>
+		$(document).ready(function() {
+			$('#analyze-button').on('click', function() {
+				const barcode = $('#barcode-input').val().trim();
+				if (!barcode) {
+					alert('Please enter a barcode.');
+					return;
+				}
+
+				const $progressContainer = $('#progress-container');
+				const $progressBar = $('#progress-bar');
+				const $statusText = $('#status-text');
+				const $resultsArea = $('#results-area');
+				const $resultsContent = $('#results-content');
+				const $analyzeButton = $(this);
+
+				$analyzeButton.prop('disabled', true).html(`
+					<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+					Analyzing...
+				`);
+				$resultsArea.hide();
+				$progressContainer.show();
+				
+				updateProgress(10, 'Locating product info...');
+
+				// 1. Call OpenFoodFacts API
+				$.ajax({
+					url: `https://world.openfoodfacts.org/api/v2/product/${barcode}.json`,
+					type: 'GET',
+					dataType: 'json',
+					success: function(response) {
+						if (response.status === 1 && response.product) {
+							updateProgress(50, 'Product found. Analyzing social impact...');
+							
+							// 2. Call our *local backend* API
+							callBackendAnalyzer(response.product);
+						} else {
+							handleFailure('Product not found or invalid barcode.');
+						}
+					},
+					error: function() {
+						handleFailure('Error fetching data from OpenFoodFacts.');
+					}
+				});
+
+				function callBackendAnalyzer(productData) {
+					$.ajax({
+						url: 'http://localhost:5000/analyze',
+						type: 'POST',
+						contentType: 'application/json',
+						data: JSON.stringify({ product: productData }),
+						success: function(analysisResponse) {
+							updateProgress(100, 'Analysis Complete!');
+							$resultsContent.html(analysisResponse.analysis);
+							$resultsArea.fadeIn();
+							resetUI();
+						},
+						error: function() {
+							handleFailure('Error during social impact analysis.');
+						}
+					});
+				}
+
+				function updateProgress(percent, text) {
+					$progressBar.css('width', percent + '%').attr('aria-valuenow', percent);
+					$statusText.html(`
+						${percent < 100 ? '<span class="spinner-grow spinner-grow-sm" role="status" aria-hidden="true"></span>' : '✅'}
+						${text}
+					`);
+				}
+
+				function handleFailure(message) {
+					$progressContainer.hide();
+					alert(message);
+					resetUI();
+				}
+
+				function resetUI() {
+					$analyzeButton.prop('disabled', false).html('Analyze');
+					$progressBar.css('width', '0%').attr('aria-valuenow', 0);
+				}
+			});
+		});
+	</script>
+
+</body>
+</html>
